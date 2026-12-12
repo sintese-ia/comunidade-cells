@@ -2919,7 +2919,10 @@ http.createServer(async (req, res) => {
         const st = g('status');
         const r = await pool.query(
           `UPDATE creator.envio SET status=coalesce($2,status), rastreio=coalesce($3,rastreio),
-             enviado_em = CASE WHEN $2='postado'  THEN coalesce(enviado_em, now()) ELSE enviado_em END,
+             -- 'enviado' é o vocabulário real (solicitado/enviado/entregue); 'postado' era
+             -- palavra de uma versão antiga e fazia o painel marcar envio SEM gravar a data
+             -- (parente direto dos 81 envios invisíveis de 25/11)
+             enviado_em = CASE WHEN $2 IN ('enviado','postado') THEN coalesce(enviado_em, now()) ELSE enviado_em END,
              entregue_em= CASE WHEN $2='entregue' THEN coalesce(entregue_em,now()) ELSE entregue_em END
            WHERE envio_id=$1 RETURNING *`, [envioId, st, g('rastreio')]);
         invalida();
