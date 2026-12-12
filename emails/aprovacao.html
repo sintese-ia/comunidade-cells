@@ -1,66 +1,168 @@
-<!-- E-mail de APROVAÇÃO — substitui o flow do Klaviyo (template SUdrvk).
-     Variáveis preenchidas pelo servidor (email.js): saudacao · cupom · desconto_pct ·
-     comissao_pct · link · portal · entrar_com · senha_provisoria (bloco some p/ quem já
-     tem senha) · grupo (bloco some sem link do WhatsApp).
-     Cores via bgcolor (Gmail ignora background no style). Copy direta — regra do Gabriel. -->
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Você está dentro da Comunidade Cells — seu cupom, seu link e seu acesso estão aqui.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F4EF" style="background-color:#F7F4EF;margin:0;padding:0;">
-  <tr><td align="center" style="padding:28px 14px;">
-    <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E8E1D7;border-radius:14px;overflow:hidden;font-family:Helvetica,Arial,sans-serif;">
-      <tr><td bgcolor="#171310" style="background-color:#171310;padding:22px 30px;">
-        <div style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4541A;">Comunidade Cells</div>
-      </td></tr>
-      <tr><td style="padding:34px 30px 8px;">
-        <h1 style="margin:0 0 14px;font-weight:800;font-size:26px;line-height:1.15;color:#171310;letter-spacing:-0.5px;">{{ola}}, você está dentro.</h1>
-        <p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#3F3830;">
-          Seu cadastro na Comunidade Cells foi aprovado. Aqui está tudo que você precisa
-          para começar: seu cupom, seu link e o seu portal.
-        </p>
-      </td></tr>
-      <tr><td style="padding:0 30px 6px;">
-        <div style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9A8F82;margin-bottom:8px;">Seu cupom · {{desconto_pct}}% pra quem compra</div>
-        <div style="font-weight:800;font-size:24px;color:#D4541A;letter-spacing:0.5px;">{{cupom}}</div>
-        <p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:#3F3830;">
-          Seu link de vendas: <a href="{{link}}" style="color:#D4541A;text-decoration:none;font-weight:600;">{{link}}</a><br>
-          Cada venda no seu cupom vale <b style="color:#171310;">{{comissao_pct}}% de comissão</b> pra você.
-        </p>
-      </td></tr>
-      <tr><td align="center" style="padding:20px 30px 8px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-          <tr><td align="center" bgcolor="#D4541A" style="background-color:#D4541A;border-radius:2px;">
-            <a href="{{portal}}" style="display:block;padding:16px 28px;font-family:'Courier New',monospace;font-size:14px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#FFFFFF;text-decoration:none;">Entrar no meu portal</a>
-          </td></tr>
-        </table>
-        <p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#9A8F82;">No portal você confirma a participação, escolhe o sabor da sua amostra e acompanha suas vendas.</p>
-      </td></tr>
-      <tr><td style="padding:8px 30px 4px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F0EBE2" style="background-color:#F0EBE2;border-radius:10px;">
-          <tr><td style="padding:16px 18px;font-size:14px;line-height:1.55;color:#3F3830;">
-            <strong style="color:#171310;">Seu acesso em {{portal}}:</strong><br><br>
-            1. E-mail: <span style="font-family:'Courier New',monospace;font-size:14px;color:#171310;">{{entrar_com}}</span><br>
-            <!--#se senha_provisoria-->2. Senha provisória: <span style="font-family:'Courier New',monospace;font-size:14px;color:#171310;">{{senha_provisoria}}</span><br>
-            3. O portal pede pra você <strong style="color:#171310;">criar a sua senha</strong> no primeiro acesso — criou, está liberado.<!--/se--><!--#se sem_senha_nova-->2. Sua senha: a mesma que você já usa no portal.<!--/se-->
-          </td></tr>
-        </table>
-      </td></tr>
-      <!--#se grupo-->
-      <tr><td style="padding:18px 30px 4px;">
-        <p style="margin:0;font-size:15px;line-height:1.6;color:#3F3830;">
-          E entra no nosso grupo, é lá que a comunidade acontece:
-          <a href="{{grupo}}" style="color:#D4541A;text-decoration:none;font-weight:600;">grupo do WhatsApp</a>
-        </p>
-      </td></tr>
-      <!--/se-->
-      <tr><td style="padding:16px 30px 30px;">
-        <p style="margin:0;font-size:15px;line-height:1.6;color:#3F3830;">
-          Sua meta do mês: <b style="color:#171310;">1 Reels + 4 Stories</b> marcando a
-          <b style="color:#171310;">@cellsoficial</b>. Qualquer dúvida, é só responder este e-mail.<br>
-          Bora construir essa jornada juntos.
-        </p>
-      </td></tr>
-      <tr><td bgcolor="#F0EBE2" style="background-color:#F0EBE2;padding:16px 30px;border-top:1px solid #E8E1D7;">
-        <p style="margin:0;font-family:'Courier New',monospace;font-size:11px;color:#9A8F82;line-height:1.5;">Comunidade Cells · cells.com.br</p>
-      </td></tr>
-    </table>
-  </td></tr>
+<!DOCTYPE html>
+<!-- CÓPIA FIEL do template Klaviyo SUdrvk ("Creator · Bem-vindo à Comunidade (v6 · acesso)"),
+     o e-mail de aprovação que estava no ar — exigência do Gabriel 12/12: "pegar exatamente
+     os e-mails que já estavam lá". Só a mecânica mudou: condicional Django virou bloco do motor; variável de evento virou variável do servidor. Vars: nome · saudacao · cupom · desconto_pct
+     (bloco) · link · comissao_pct · entrar_com · senha_provisoria (bloco) · sem_senha_nova
+     (bloco espelho) · grupo. O descadastro de lista virou frase de resposta: e-mail
+     transacional do app não tem descadastro de lista. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="light only" name="color-scheme"/>
+<meta content="light only" name="supported-color-schemes"/>
+<title>Comunidade Cells</title>
+<style>body {
+    margin: 0;
+    padding: 0;
+    background: #F2F0EC
+    }
+table {
+    border-collapse: collapse
+    }
+img {
+    border: 0;
+    line-height: 100%;
+    outline: none;
+    text-decoration: none;
+    -ms-interpolation-mode: bicubic
+    }
+a {
+    color: #D4541A
+    }
+@media only screen and (max-width: 600px) {
+    .outer {
+        width: 100% !important;
+        max-width: 100% !important
+        }
+    .pad {
+        padding-left: 26px !important;
+        padding-right: 26px !important
+        }
+    .h1 {
+        font-size: 28px !important;
+        line-height: 34px !important
+        }
+    .cupom {
+        font-size: 28px !important
+        }
+    .btn-cell {
+        display: block !important;
+        width: 100% !important
+        }
+    .fluid {
+        width: 100% !important;
+        height: auto !important
+        }
+    }</style></head>
+<body style="margin:0;padding:0;background-color:#F2F0EC;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F2F0EC;font-size:1px;">Sua amostra sai depois que você confirmar no portal. Leva 2 minutos.​ ​ ​ ​ ​ ​ </div>
+<table bgcolor="#F2F0EC" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#F2F0EC;" width="100%">
+<tr><td align="center" bgcolor="#F2F0EC" style="padding:28px 12px 40px;background-color:#F2F0EC;">
+<table bgcolor="#FAFAF7" cellpadding="0" cellspacing="0" class="outer" role="presentation" style="width:560px;max-width:560px;background-color:#FAFAF7;border:1px solid #E3E0DA;border-radius:8px;" width="560">
+<tr><td class="pad" style="padding:34px 44px 0;background-color:#FAFAF7;">
+<img alt="Cells" src="https://cdn.shopify.com/s/files/1/0594/4338/0358/files/logo_com_cells.png?v=1774913367" style="display:block;width:88px;height:auto;" width="88"/>
+</td></tr>
+<tr><td class="pad" style="padding:24px 44px 0;background-color:#FAFAF7;">
+<table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%"><tr>
+<td bgcolor="#0D0D0D" style="height:2px;line-height:2px;font-size:0;background-color:#0D0D0D;"> </td>
+</tr></table>
+</td></tr>
+<tr><td class="pad" style="padding:30px 44px 0;background-color:#FAFAF7;">
+<p style="margin:0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:11px;line-height:16px;letter-spacing:2.6px;text-transform:uppercase;color:#D4541A;font-weight:700;">Comunidade Cells</p>
+<h1 class="h1" style="margin:16px 0 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:32px;line-height:39px;font-weight:800;letter-spacing:-0.8px;color:#0D0D0D;">{{nome}}, {{saudacao}} à Comunidade Cells.</h1>
+<p style="margin:18px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:28px;color:#6B6B6B;">A gente avaliou seu perfil e quer construir junto com você.</p>
+</td></tr>
+<tr><td class="pad" style="padding:30px 44px 0;background-color:#FAFAF7;">
+<table bgcolor="#0D0D0D" cellpadding="0" cellspacing="0" role="presentation" style="width:100%;background-color:#0D0D0D;border-radius:8px;" width="100%">
+<tr><td bgcolor="#D4541A" style="height:3px;line-height:3px;font-size:0;background-color:#D4541A;border-radius:8px 8px 0 0;"> </td></tr>
+<tr><td align="center" bgcolor="#0D0D0D" style="padding:30px 24px;background-color:#0D0D0D;">
+<img alt="Entre na plataforma para confirmar sua amostra grátis." class="fluid" src="https://cdn.shopify.com/s/files/1/0594/4338/0358/files/cc-carbon2.png?v=1794540546" style="display:block;width:100%;max-width:343px;height:auto;margin:0 auto;" width="343"/>
+<p style="margin:16px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#B5B0A8;">Leva 2 minutos.</p>
+</td></tr>
 </table>
+</td></tr>
+<tr><td class="pad" style="padding:20px 44px 0;background-color:#FAFAF7;">
+<table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+<tr><td align="center" bgcolor="#D4541A" class="btn-cell" style="background-color:#D4541A;border-radius:2px;">
+<a href="https://comunidade.cells.com.br" style="display:block;padding:19px 24px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#FFFFFF;text-decoration:none;">Entrar e confirmar participação</a>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="pad" style="padding:42px 44px 0;background-color:#FAFAF7;">
+<p style="margin:0 0 22px;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:11px;line-height:16px;letter-spacing:2.6px;text-transform:uppercase;color:#D4541A;font-weight:700;">Passo a passo</p>
+<table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+<tr>
+<td bgcolor="#FAFAF7" style="width:40px;padding:0 0 22px;background-color:#FAFAF7;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:26px;font-weight:700;color:#D4541A;" valign="top" width="40">01</td>
+<td bgcolor="#FAFAF7" style="padding:0 0 22px;background-color:#FAFAF7;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;" valign="top">
+          <!--#se senha_provisoria-->Entre em <a href="https://comunidade.cells.com.br" style="color:#D4541A;text-decoration:underline;">comunidade.cells.com.br</a> com estes dados:
+<table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;margin:14px 0 0;border:1px solid #E3E0DA;border-radius:6px;background-color:#F2F0EC;" width="100%">
+<tr><td bgcolor="#F2F0EC" style="padding:15px 17px;background-color:#F2F0EC;">
+<p style="margin:0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:10px;line-height:15px;letter-spacing:1.8px;text-transform:uppercase;color:#6B6B6B;">E-mail</p>
+<p style="margin:3px 0 0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:16px;line-height:23px;font-weight:700;color:#0D0D0D;word-break:break-all;">{{entrar_com}}</p>
+<p style="margin:13px 0 0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:10px;line-height:15px;letter-spacing:1.8px;text-transform:uppercase;color:#6B6B6B;">Senha provisória</p>
+<p style="margin:3px 0 0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:16px;line-height:23px;font-weight:700;color:#0D0D0D;word-break:break-all;">{{senha_provisoria}}</p>
+</td></tr></table>
+<p style="margin:13px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#6B6B6B;">No primeiro acesso o painel pede uma senha nova, só sua. Leva 10 segundos e libera o resto.</p><!--/se--><!--#se sem_senha_nova-->Entre em <a href="https://comunidade.cells.com.br" style="color:#D4541A;text-decoration:underline;">comunidade.cells.com.br</a> com o seu e-mail e a sua senha.<!--/se-->
+        </td>
+</tr>
+<tr>
+<td bgcolor="#FAFAF7" style="width:40px;padding:0 0 22px;background-color:#FAFAF7;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:26px;font-weight:700;color:#D4541A;" valign="top" width="40">02</td>
+<td bgcolor="#FAFAF7" style="padding:0 0 22px;background-color:#FAFAF7;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;" valign="top">
+          Clique em <strong style="color:#0D0D0D;font-weight:700;">"OK, quero participar"</strong> e <strong style="color:#0D0D0D;font-weight:700;">escolha o sabor</strong> da sua amostra. Ela só sai depois disso.
+        </td>
+</tr>
+<tr>
+<td bgcolor="#FAFAF7" style="width:40px;padding:0 0 22px;background-color:#FAFAF7;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:26px;font-weight:700;color:#D4541A;" valign="top" width="40">03</td>
+<td bgcolor="#FAFAF7" style="padding:0 0 22px;background-color:#FAFAF7;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;" valign="top">
+          Todo mês você posta <strong style="color:#0D0D0D;font-weight:700;">1 reels e 4 stories</strong>, ou faz vendas.
+        </td>
+</tr>
+<tr>
+<td bgcolor="#FAFAF7" style="width:40px;padding:0 0 22px;background-color:#FAFAF7;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:26px;font-weight:700;color:#D4541A;" valign="top" width="40">04</td>
+<td bgcolor="#FAFAF7" style="padding:0 0 22px;background-color:#FAFAF7;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;" valign="top">
+          Entre na <a href="{{grupo}}" style="color:#D4541A;text-decoration:underline;">nossa comunidade do WhatsApp</a>.
+        </td>
+</tr>
+<tr>
+<td bgcolor="#FAFAF7" style="width:40px;padding:0 0 22px;background-color:#FAFAF7;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:26px;font-weight:700;color:#D4541A;" valign="top" width="40">05</td>
+<td bgcolor="#FAFAF7" style="padding:0 0 22px;background-color:#FAFAF7;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;" valign="top">
+          Veja os vídeos de onboarding, dentro do portal.
+        </td>
+</tr>
+<tr>
+<td bgcolor="#FAFAF7" style="width:40px;padding:0;background-color:#FAFAF7;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:26px;font-weight:700;color:#D4541A;" valign="top" width="40">06</td>
+<td bgcolor="#FAFAF7" style="padding:0;background-color:#FAFAF7;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;" valign="top">
+          Receba sua amostra e bora construir essa jornada.
+        </td>
+</tr>
+</table>
+</td></tr>
+<tr><td class="pad" style="padding:42px 44px 0;background-color:#FAFAF7;">
+<table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%"><tr>
+<td bgcolor="#E3E0DA" style="height:1px;line-height:1px;font-size:0;background-color:#E3E0DA;"> </td>
+</tr></table>
+</td></tr>
+<tr><td class="pad" style="padding:30px 44px 0;background-color:#FAFAF7;">
+<p style="margin:0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:11px;line-height:16px;letter-spacing:2.6px;text-transform:uppercase;color:#D4541A;font-weight:700;">Seu cupom</p>
+<p class="cupom" style="margin:14px 0 0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:32px;line-height:38px;letter-spacing:3px;font-weight:700;color:#0D0D0D;">{{cupom}}</p>
+    <!--#se desconto_pct--><p style="margin:8px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#6B6B6B;">{{desconto_pct}}% de desconto para quem comprar com ele.</p><!--/se-->
+    <p style="margin:16px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#6B6B6B;">Seu link de vendas: <a href="{{link}}" style="color:#D4541A;text-decoration:underline;word-break:break-all;">{{link}}</a></p>
+<p style="margin:20px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:17px;line-height:26px;color:#0D0D0D;">Você ganha <strong style="color:#0D0D0D;font-weight:700;">{{comissao_pct}}% de comissão</strong> sobre cada venda, e esse valor aumenta conforme sua performance. O pagamento sai todo mês.</p>
+</td></tr>
+<tr><td class="pad" style="padding:30px 44px 0;background-color:#FAFAF7;">
+<p style="margin:0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#6B6B6B;">Qualquer dúvida, é só responder este e-mail.</p>
+</td></tr>
+<tr><td class="pad" style="padding:36px 44px 36px;background-color:#FAFAF7;">
+<table cellpadding="0" cellspacing="0" role="presentation" style="width:100%;" width="100%">
+<tr><td bgcolor="#FAFAF7" style="border-top:1px solid #E3E0DA;padding-top:22px;background-color:#FAFAF7;">
+<p style="margin:0;font-family:'IBM Plex Mono','SF Mono',Menlo,Consolas,monospace;font-size:11px;line-height:18px;letter-spacing:1.8px;text-transform:uppercase;color:#6B6B6B;">Cells · Energia, foco e saúde by design</p>
+<p style="margin:12px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:11px;line-height:19px;color:#9A9A9A;">Av. São Gabriel, 555 · Jardim Paulista, São Paulo · SP · CNPJ 56.222.163/0001-73</p>
+<p style="margin:10px 0 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:20px;color:#9A9A9A;">Se não quiser mais receber estes avisos, responda este e-mail avisando.</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>

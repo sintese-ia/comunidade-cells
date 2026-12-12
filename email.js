@@ -17,8 +17,10 @@
 // desligado, nada saía e ninguém via). Aqui não existe flow: aceitou, vai.
 const fs = require('fs'), path = require('path'), https = require('https');
 
-const DE    = process.env.EMAIL_FROM  || 'Comunidade Cells <comunidade@cells.com.br>';
-const REPLY = process.env.EMAIL_REPLY || 'contato@cells.com.br';
+// Remetente e reply-to IGUAIS aos do flow do Klaviyo que estava no ar (lidos da API em
+// 12/12): a creator não pode ver o mesmo e-mail chegar de outro nome de um dia pro outro.
+const DE    = process.env.EMAIL_FROM  || 'Cells - Oficial <contato@cells.com.br>';
+const REPLY = process.env.EMAIL_REPLY || 'gabriel@cells.com.br';
 
 function ligado() { return process.env.EMAIL_DIRETO === '1' && !!process.env.EMAIL_KEY; }
 

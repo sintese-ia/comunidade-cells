@@ -439,8 +439,9 @@ const METRICA_REGISTRO  = 'Creator Cadastrado';
 async function eventoRegistro({ email, nome, instagram, sexo }) {
   if (!email) throw new Error('sem e-mail no cadastro');
   if (EMAIL.ligado()) {
-    const r = await EMAIL.enviar({ para: email, assunto: 'Recebemos o seu cadastro — Comunidade Cells',
-      template: 'cadastro', vars: { ola: G.primeiroNome(nome) || 'Oi', instagram: instagram || null } });
+    // assunto e template IGUAIS ao flow TnUJLV do Klaviyo (lidos da API em 12/12)
+    const r = await EMAIL.enviar({ para: email, assunto: 'Obrigado pelo seu registro na Comunidade Cells',
+      template: 'cadastro', vars: { nome: G.primeiroNome(nome) || 'Olá', instagram: instagram || null } });
     return { nome_creator: G.primeiroNome(nome) || null, instagram: instagram || null,
              via: 'email_direto', resend_id: r.resend_id };
   }
@@ -536,17 +537,23 @@ async function eventoAprovacao({ email, nome, cupom, link, desconto, comissao,
                                 comissao_assinatura, nivel, sexo, senha_provisoria }) {
   if (!email) throw new Error('esta pessoa não tem e-mail no cadastro');
   if (EMAIL.ligado()) {
+    // Assunto, template (SUdrvk) e defaults IGUAIS ao flow X86f8V do Klaviyo (lidos da
+    // API em 12/12) — inclusive o fallback do link do grupo, que o template de lá tinha
+    // para o caso de a env chegar com o placeholder.
+    const nomeV = G.primeiroNome(nome) || 'Olá';
+    const saudV = G.saudacaoDe(nome, sexo) || 'seja bem-vindo(a)';
+    const grupo = (COMUNIDADE_WPP && COMUNIDADE_WPP !== 'https://chat.whatsapp.com/COMUNIDADE')
+      ? COMUNIDADE_WPP : 'https://chat.whatsapp.com/KMN0hiWiLHw1NFJFPxGqlR';
     const r = await EMAIL.enviar({ para: email,
-      assunto: 'Você está dentro — Comunidade Cells',
+      assunto: nomeV + ', ' + saudV + ' à Comunidade Cells',
       template: 'aprovacao', vars: {
-        ola: G.primeiroNome(nome) || 'Oi', cupom, link,
-        desconto_pct: desconto, comissao_pct: comissao,
-        portal: PORTAL_PUBLICO, entrar_com: email,
-        // os dois blocos do acesso são excludentes: com provisória, o passo-a-passo de criar
-        // senha; sem (reaprovação/reenvio), "a mesma que você já usa" — nunca os dois
+        nome: nomeV, saudacao: saudV, cupom, link,
+        desconto_pct: desconto || null, comissao_pct: comissao ?? 15,
+        entrar_com: email,
+        // os dois blocos do acesso são excludentes, como o if/else do template original
         senha_provisoria: senha_provisoria || null,
         sem_senha_nova: senha_provisoria ? null : 1,
-        grupo: COMUNIDADE_WPP || null } });
+        grupo } });
     // sem a senha no retorno: ele vira email_log.payload (mesma regra do caminho Klaviyo)
     return { cupom, link, desconto_pct: desconto, comissao_pct: comissao,
              entrar_com: email, senha_provisoria_enviada: !!senha_provisoria,
