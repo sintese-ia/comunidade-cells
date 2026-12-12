@@ -85,11 +85,15 @@ pool.on('connect', cli => { cli.query('SET jit = off').catch(() => {}); });
 const TPL = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');
 const TPL_CREATOR = fs.readFileSync(path.join(__dirname, 'portal.html'), 'utf8');
 const TPL_ENTRAR  = fs.readFileSync(path.join(__dirname, 'entrar.html'), 'utf8');
-// A porta do codigo por e-mail nasce DESLIGADA e so liga por env var, de proposito: ligar
-// significa que o app passa a mandar e-mail sozinho para creator de verdade assim que
-// alguem digita o proprio endereco. Isso e decisao do Gabriel, nao efeito colateral de
-// deploy. Com ela desligada, a rota responde e a tela nem oferece a opcao.
-const LOGIN_CODIGO = /^(1|on|sim|true)$/i.test(process.env.LOGIN_CODIGO || '');
+// A porta do codigo por e-mail nasceu DESLIGADA (24/08) porque nunca houve quem mandasse
+// o e-mail — o flow do Klaviyo nao foi criado. Em 12/12/26 o Gabriel pediu o "esqueci
+// minha senha": o jeito certo e exatamente esta porta (ninguem manda senha por e-mail —
+// senha so existe como hash; o codigo deixa a pessoa entrar e trocar a senha na aba
+// Acesso). Entao ela LIGA JUNTO com o e-mail direto: com EMAIL_DIRETO+EMAIL_KEY no ar, o
+// codigo tem quem o entregue (template emails/codigo.html). A env LOGIN_CODIGO continua
+// valendo como forca-liga (caminho Klaviyo) e nao ha forca-desliga porque a porta sem
+// e-mail nao abre sozinha — e decisao do Gabriel, registrada aqui.
+const LOGIN_CODIGO = /^(1|on|sim|true)$/i.test(process.env.LOGIN_CODIGO || '') || EMAIL.ligado();
 const CODIGO_MIN   = 10;    // minutos de vida do codigo
 const CODIGO_ERROS = 5;     // tentativas erradas antes de queimar
 const COOKIE_CR = 'cc_creator';
@@ -582,6 +586,21 @@ async function eventoAprovacao({ email, nome, cupom, link, desconto, comissao,
   // de acesso logo acima. No rastro fica o FATO de ter ido uma provisória, não o valor.
   const { senha_provisoria: _senha, ...semSenha } = corpo.data.attributes.properties;
   return { ...semSenha, senha_provisoria_enviada: !!senha_provisoria };
+}
+
+// O e-mail do 3º degrau da régua (despachou → avisa). Chamado pelo job emailsDespacho
+// (jobs.js), que já garante: rastreio em mãos, 72h forward-only, dedup pelo email_log e
+// teto por rodada. Aqui só se monta e manda. Link de acompanhamento apenas para código
+// dos Correios (termina em BR) — código do Melhor Envio/Loggi não tem página pública certa.
+async function avisoDespacho({ email, nome, tipo, itens, rastreio }) {
+  const linkR = /BR$/i.test(String(rastreio || ''))
+    ? 'https://rastreamento.correios.com.br/app/index.php?objeto=' + encodeURIComponent(rastreio)
+    : null;
+  const r = await EMAIL.enviar({ para: email,
+    assunto: (tipo === 'amostra' ? 'Sua amostra' : 'Seu kit') + ' está a caminho — Comunidade Cells',
+    template: 'rastreio', vars: { ola: G.primeiroNome(nome) || 'Oi',
+      itens: itens || null, rastreio, link_rastreio: linkR } });
+  return { via: 'email_direto', resend_id: r.resend_id };
 }
 
 // ---------------------------------------------------------------- o link do creator
@@ -3119,6 +3138,10 @@ http.createServer(async (req, res) => {
   carregaAdmins(pool);
   setInterval(() => carregaAdmins(pool), 300000).unref();
   J.agendar(pool, { META_TOKEN: META, APIFY_TOKEN: APIFY, aoRegistrar: eventoRegistro,
+                    // 3º degrau da régua (12/12/26): despachou com rastreio → avisa por
+                    // e-mail. Só existe no caminho direto — sem a chave, vai NULO e o job
+                    // nem é agendado (no Klaviyo este aviso nunca foi automático).
+                    aoDespachar: EMAIL.ligado() ? avisoDespacho : null,
                     onMudanca: () => { invalida(); } });
   if (!APP_SECRET) console.log('  [aviso] META_APP_SECRET vazio — webhook de story recusa POST');
   setInterval(() => recarregar().catch(() => {}), Math.max(60000, TTL / 2)).unref();

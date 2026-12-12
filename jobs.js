@@ -1127,6 +1127,17 @@ function agendar(pool, env) {
   diarioAs(HORA_UTC + 1, 'rastreio', () => rastreioEnvios(pool));
   diarioAs(HORA_UTC + 9, 'rastreio', () => rastreioEnvios(pool));
 
+  // aviso "seu envio esta a caminho" (3o degrau da regua — Gabriel, 12/12/26). De hora em
+  // hora, por VARREDURA e nao por gancho no endpoint: o despacho grava no banco por tres
+  // maos (painel, motor sintese/despacho, conserto manual) e o aviso tem que sair igual nos
+  // tres casos. So agendado quando o e-mail direto esta ligado (env.aoDespachar vem nulo
+  // sem EMAIL_DIRETO+EMAIL_KEY) — no caminho Klaviyo este aviso nunca existiu como
+  // automatico, entao nao ha o que substituir.
+  if (env.aoDespachar) {
+    setInterval(() => roda('email_despacho', () => emailsDespacho(pool, env.aoDespachar)), HORA).unref();
+    setTimeout(() => roda('email_despacho', () => emailsDespacho(pool, env.aoDespachar)), 90000).unref();
+  }
+
   // ficha: mesma regra do vendas — só lê o Postgres da casa, então não depende de token e
   // não pode cair junto com a Meta. É ele que leva CPF, PIX e endereço do formulário de
   // inscrição para a ficha que o portal mostra. Roda 45s depois do boot para não competir
@@ -1137,7 +1148,54 @@ function agendar(pool, env) {
   return { roda, syncTags, syncPerfis, syncApify, syncVendas, fichaDoCadastro };
 }
 
+// ---------------------------------------------------------------- aviso de despacho
+// Quem foi despachado e ainda nao foi avisado. As travas, na ordem em que importam:
+//   - SO com rastreio em maos: aviso sem codigo e promessa, nao aviso (o codigo pode
+//     chegar depois pelo job de rastreio do Bling — a varredura pega na rodada seguinte);
+//   - FORWARD-ONLY, 72h: ligar a chave um dia NAO pode despejar e-mail no historico
+//     (regra dura do Gabriel: backfill nunca dispara — 212 envios antigos ficariam de fora
+//     de qualquer jeito, e e o comportamento certo);
+//   - idempotente pelo email_log (payload.envio_id) — e o mesmo rastro que a tela ja le;
+//   - teto de 40 por rodada: um conserto em massa no banco vira no maximo um gotejo;
+//   - envio de TESTE nao avisa ninguem (obs com 'teste' — ex.: 'TESTE do Gabriel').
+async function emailsDespacho(pool, avisar) {
+  const fila = (await pool.query(`
+    SELECT e.envio_id, e.parceiro_id, e.tipo, e.itens, e.rastreio, p.email, p.nome
+      FROM creator.envio e
+      JOIN creator.parceiro p USING (parceiro_id)
+     WHERE e.status = 'enviado' AND e.rastreio IS NOT NULL
+       AND e.enviado_em >= now() - interval '72 hours'
+       AND coalesce(e.obs,'') NOT ILIKE '%teste%'
+       AND p.email IS NOT NULL AND p.comunidade AND p.status = 'ativo'
+       AND NOT coalesce(p.arquivado, false)
+       AND NOT EXISTS (SELECT 1 FROM creator.email_log el
+                        WHERE el.tipo = 'rastreio'
+                          AND el.payload->>'envio_id' = e.envio_id::text)
+     ORDER BY e.enviado_em
+     LIMIT 40`)).rows;
+
+  let enviados = 0, falhas = 0;
+  for (const f of fila) {
+    try {
+      const payload = await avisar(f);   // manda o e-mail; lanca se o provedor recusar
+      await pool.query(`
+        INSERT INTO creator.email_log (parceiro_id, para, assunto, tipo, canal, estado, payload)
+        VALUES ($1,$2,$3,'rastreio','app','enviado',$4)`,
+        [f.parceiro_id, f.email, 'Seu envio está a caminho',
+         JSON.stringify({ envio_id: f.envio_id, rastreio: f.rastreio, ...payload })]);
+      enviados++;
+    } catch (e) {
+      falhas++;
+      // falha NAO grava email_log de proposito: sem a linha, a proxima rodada tenta de
+      // novo sozinha. Gravar 'falhou' aqui travaria o dedup e silenciaria o reenvio.
+      console.error('[email_despacho] envio ' + f.envio_id + ':', e.message);
+    }
+  }
+  return { fila: fila.length, enviados, falhas };
+}
+
 module.exports = { syncTags, syncPerfis, syncApify, syncCadastros, syncVendas, fichaDoCadastro, rastreioEnvios,
+                   emailsDespacho,
                    avisarRegistro, perfilDe, salvarPerfil,
                    guardarStory, guardarVideo, buscarVideoDe, limparMidia,
                    extrairStories, agendar, logJob, extrairMensagens, guardarMensagem };
