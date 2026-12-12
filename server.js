@@ -14,6 +14,7 @@ const { Pool } = require('pg');
 const Q = require('./queries');
 const J = require('./jobs');
 const G = require('./genero');
+const EMAIL = require('./email');   // envio direto (sem Klaviyo) — liga com EMAIL_DIRETO=1 + EMAIL_KEY
 
 const PORT    = process.env.PORT || 3000;
 const SENHA   = process.env.SENHA || 'cells';
@@ -402,13 +403,28 @@ async function renomearCupomShopify({ discountId, novo }) {
 }
 
 // ---------------------------------------------------------------- e-mail pelo Klaviyo
-// O app NÃO manda e-mail: manda um EVENTO. Quem transforma em mensagem é um flow do Klaviyo,
-// que cuida de template, remetente verificado, descadastro e entrega. Construir mailer próprio
-// para isso seria refazer o que já existe na casa e com pior entrega.
+// DOIS CAMINHOS DE E-MAIL, decididos por EMAIL.ligado():
 //
+// NOVO (12/12/26, decisão do Gabriel — o Klaviyo vai acabar): o app MANDA o e-mail, via
+// email.js (Resend, assinado pelo nosso domínio). Template mora em emails/*.html deste
+// repo e a variável é preenchida AQUI — mata a classe de bug do `person|lookup` (lote 169).
+// Liga com EMAIL_DIRETO=1 + EMAIL_KEY no serviço; sem as duas, nada muda.
+//
+// ANTIGO (até a chave chegar): o app manda um EVENTO e um flow do Klaviyo entrega.
 // ⚠️ CONSEQUÊNCIA QUE PRECISA APARECER NA TELA: aceitar o evento (202) NÃO é entregar o
 // e-mail. Se o flow não estiver ligado no Klaviyo, o evento entra e nada sai. Por isso o
-// email_log grava `evento_enviado`, nunca `enviado`.
+// email_log grava `evento_enviado`, nunca `enviado`. (No caminho novo o payload leva
+// `via:'email_direto'` — 200 do Resend = aceito pelo provedor, sem flow no meio.)
+//
+// URL que vai em e-mail é SEMPRE a pública — comunidade.cells.com.br. A PORTAL_URL de infra
+// (sinteseia) já vazou uma vez (out/26) e ninguém logou por 12 dias.
+const PORTAL_PUBLICO = process.env.PORTAL_PUBLICO || 'https://comunidade.cells.com.br';
+// data no formato que a creator lê (12/12/2026) — aceita Date ou string ISO/date do pg
+const dataBR = d => {
+  const s = d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10);
+  const [a, m, dia] = s.split('-');
+  return (dia && m && a) ? dia + '/' + m + '/' + a : String(d);
+};
 const METRICA_APROVACAO = 'Creator Aprovado';
 const METRICA_CODIGO    = 'Creator Codigo Acesso';
 const METRICA_CAMPANHA  = 'Creator Campanha';
@@ -417,8 +433,14 @@ const METRICA_REGISTRO  = 'Creator Cadastrado';
 // "obrigado pelo registro". Mesmo caminho dos outros: o app manda evento, o flow do Klaviyo
 // entrega. Quem chama é o job de cadastros, uma vez por pessoa.
 async function eventoRegistro({ email, nome, instagram, sexo }) {
-  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   if (!email) throw new Error('sem e-mail no cadastro');
+  if (EMAIL.ligado()) {
+    const r = await EMAIL.enviar({ para: email, assunto: 'Recebemos o seu cadastro — Comunidade Cells',
+      template: 'cadastro', vars: { ola: G.primeiroNome(nome) || 'Oi', instagram: instagram || null } });
+    return { nome_creator: G.primeiroNome(nome) || null, instagram: instagram || null,
+             via: 'email_direto', resend_id: r.resend_id };
+  }
+  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   const corpo = { data: { type: 'event', attributes: {
     properties: { nome_creator: G.primeiroNome(nome) || null, instagram: instagram || null,
                   saudacao: G.saudacaoDe(nome, sexo) },
@@ -435,8 +457,27 @@ async function eventoRegistro({ email, nome, instagram, sexo }) {
 // Mesmo caminho do aviso de aprovação, com a campanha junto. Separado em métrica própria
 // porque o flow é outro: aqui o assunto é "seu link mudou para esta campanha", não boas-vindas.
 async function eventoCampanha({ email, nome, campanha, briefing, cupom, link, inicio, fim, anexos }) {
-  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   if (!email) throw new Error('sem e-mail no cadastro');
+  if (EMAIL.ligado()) {
+    // anexos_html é o ÚNICO cru do template — montado aqui, com nome escapado pelo render?
+    // Não: cru não passa pelo escape do render, então escapamos o nome AQUI, na mão.
+    const escHtml = s => String(s == null ? '' : s).replace(/[<>&"]/g,
+      m => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[m]));
+    const anexosHtml = (anexos || []).map(a =>
+      '<p style="margin:0 0 4px;font-size:14px;"><a href="' + escHtml(a.url) +
+      '" style="color:#D4541A;text-decoration:none;font-weight:600;">' + escHtml(a.nome) +
+      '</a> <span style="color:#9A8F82;">(' + escHtml(a.tamanho_kb) + ' KB)</span></p>').join('');
+    const periodo = inicio && fim ? dataBR(inicio) + ' a ' + dataBR(fim)
+                  : inicio ? 'a partir de ' + dataBR(inicio) : null;
+    const r = await EMAIL.enviar({ para: email,
+      assunto: 'Campanha nova: ' + campanha + ' — Comunidade Cells',
+      template: 'campanha', vars: { ola: G.primeiroNome(nome) || 'Oi', campanha,
+        briefing: briefing || null, periodo, cupom: cupom || null, link,
+        portal: PORTAL_PUBLICO, anexos_html: anexosHtml || null } });
+    return { campanha, cupom: cupom || null, link, inicio: inicio || null, fim: fim || null,
+             anexos: (anexos || []).length || null, via: 'email_direto', resend_id: r.resend_id };
+  }
+  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   // ⚠️ O arquivo NÃO vai anexado: anexo pesado derruba entregabilidade, e link registra quem
   // baixou o briefing — que é o único sinal de que a campanha foi lida. O link exige login da
   // creator e confere se ela participa da campanha, então mandar por e-mail é seguro.
@@ -464,8 +505,14 @@ async function eventoCampanha({ email, nome, campanha, briefing, cupom, link, in
 // O codigo viaja em `codigo` nas properties. Se o template do Klaviyo nao imprimir essa
 // propriedade, a pessoa recebe um e-mail sem codigo — testar o template ANTES de ligar.
 async function eventoCodigo({ email, nome, codigo, minutos, sexo }) {
-  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   if (!email) throw new Error('sem e-mail no cadastro');
+  if (EMAIL.ligado()) {
+    const r = await EMAIL.enviar({ para: email, assunto: 'Seu código de acesso — Comunidade Cells',
+      template: 'codigo', vars: { ola: G.primeiroNome(nome) || 'Oi', codigo, minutos } });
+    // sem o código no retorno: ele vira email_log.payload, e código no log é código em texto
+    return { minutos, enviado_para: email, via: 'email_direto', resend_id: r.resend_id };
+  }
+  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   const corpo = { data: { type: 'event', attributes: {
     properties: { codigo, minutos, nome_creator: G.primeiroNome(nome) || null,
                   saudacao: G.saudacaoDe(nome, sexo) },
@@ -483,8 +530,25 @@ async function eventoCodigo({ email, nome, codigo, minutos, sexo }) {
 
 async function eventoAprovacao({ email, nome, cupom, link, desconto, comissao,
                                 comissao_assinatura, nivel, sexo, senha_provisoria }) {
-  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   if (!email) throw new Error('esta pessoa não tem e-mail no cadastro');
+  if (EMAIL.ligado()) {
+    const r = await EMAIL.enviar({ para: email,
+      assunto: 'Você está dentro — Comunidade Cells',
+      template: 'aprovacao', vars: {
+        ola: G.primeiroNome(nome) || 'Oi', cupom, link,
+        desconto_pct: desconto, comissao_pct: comissao,
+        portal: PORTAL_PUBLICO, entrar_com: email,
+        // os dois blocos do acesso são excludentes: com provisória, o passo-a-passo de criar
+        // senha; sem (reaprovação/reenvio), "a mesma que você já usa" — nunca os dois
+        senha_provisoria: senha_provisoria || null,
+        sem_senha_nova: senha_provisoria ? null : 1,
+        grupo: COMUNIDADE_WPP || null } });
+    // sem a senha no retorno: ele vira email_log.payload (mesma regra do caminho Klaviyo)
+    return { cupom, link, desconto_pct: desconto, comissao_pct: comissao,
+             entrar_com: email, senha_provisoria_enviada: !!senha_provisoria,
+             via: 'email_direto', resend_id: r.resend_id };
+  }
+  if (!KLAVIYO) throw new Error('KLAVIYO_KEY não configurada');
   // A saudação é decidida AQUI, não no template: o Klaviyo não tem como consultar o `sexo`
   // declarado na LP nem rodar a lista de nomes. O template só imprime.
   const corpo = {

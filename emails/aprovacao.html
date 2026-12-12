@@ -1,0 +1,66 @@
+<!-- E-mail de APROVAÇÃO — substitui o flow do Klaviyo (template SUdrvk).
+     Variáveis preenchidas pelo servidor (email.js): saudacao · cupom · desconto_pct ·
+     comissao_pct · link · portal · entrar_com · senha_provisoria (bloco some p/ quem já
+     tem senha) · grupo (bloco some sem link do WhatsApp).
+     Cores via bgcolor (Gmail ignora background no style). Copy direta — regra do Gabriel. -->
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Você está dentro da Comunidade Cells — seu cupom, seu link e seu acesso estão aqui.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F7F4EF" style="background-color:#F7F4EF;margin:0;padding:0;">
+  <tr><td align="center" style="padding:28px 14px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E8E1D7;border-radius:14px;overflow:hidden;font-family:Helvetica,Arial,sans-serif;">
+      <tr><td bgcolor="#171310" style="background-color:#171310;padding:22px 30px;">
+        <div style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D4541A;">Comunidade Cells</div>
+      </td></tr>
+      <tr><td style="padding:34px 30px 8px;">
+        <h1 style="margin:0 0 14px;font-weight:800;font-size:26px;line-height:1.15;color:#171310;letter-spacing:-0.5px;">{{ola}}, você está dentro.</h1>
+        <p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#3F3830;">
+          Seu cadastro na Comunidade Cells foi aprovado. Aqui está tudo que você precisa
+          para começar: seu cupom, seu link e o seu portal.
+        </p>
+      </td></tr>
+      <tr><td style="padding:0 30px 6px;">
+        <div style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#9A8F82;margin-bottom:8px;">Seu cupom · {{desconto_pct}}% pra quem compra</div>
+        <div style="font-weight:800;font-size:24px;color:#D4541A;letter-spacing:0.5px;">{{cupom}}</div>
+        <p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:#3F3830;">
+          Seu link de vendas: <a href="{{link}}" style="color:#D4541A;text-decoration:none;font-weight:600;">{{link}}</a><br>
+          Cada venda no seu cupom vale <b style="color:#171310;">{{comissao_pct}}% de comissão</b> pra você.
+        </p>
+      </td></tr>
+      <tr><td align="center" style="padding:20px 30px 8px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+          <tr><td align="center" bgcolor="#D4541A" style="background-color:#D4541A;border-radius:2px;">
+            <a href="{{portal}}" style="display:block;padding:16px 28px;font-family:'Courier New',monospace;font-size:14px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#FFFFFF;text-decoration:none;">Entrar no meu portal</a>
+          </td></tr>
+        </table>
+        <p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#9A8F82;">No portal você confirma a participação, escolhe o sabor da sua amostra e acompanha suas vendas.</p>
+      </td></tr>
+      <tr><td style="padding:8px 30px 4px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F0EBE2" style="background-color:#F0EBE2;border-radius:10px;">
+          <tr><td style="padding:16px 18px;font-size:14px;line-height:1.55;color:#3F3830;">
+            <strong style="color:#171310;">Seu acesso em {{portal}}:</strong><br><br>
+            1. E-mail: <span style="font-family:'Courier New',monospace;font-size:14px;color:#171310;">{{entrar_com}}</span><br>
+            <!--#se senha_provisoria-->2. Senha provisória: <span style="font-family:'Courier New',monospace;font-size:14px;color:#171310;">{{senha_provisoria}}</span><br>
+            3. O portal pede pra você <strong style="color:#171310;">criar a sua senha</strong> no primeiro acesso — criou, está liberado.<!--/se--><!--#se sem_senha_nova-->2. Sua senha: a mesma que você já usa no portal.<!--/se-->
+          </td></tr>
+        </table>
+      </td></tr>
+      <!--#se grupo-->
+      <tr><td style="padding:18px 30px 4px;">
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#3F3830;">
+          E entra no nosso grupo, é lá que a comunidade acontece:
+          <a href="{{grupo}}" style="color:#D4541A;text-decoration:none;font-weight:600;">grupo do WhatsApp</a>
+        </p>
+      </td></tr>
+      <!--/se-->
+      <tr><td style="padding:16px 30px 30px;">
+        <p style="margin:0;font-size:15px;line-height:1.6;color:#3F3830;">
+          Sua meta do mês: <b style="color:#171310;">1 Reels + 4 Stories</b> marcando a
+          <b style="color:#171310;">@cellsoficial</b>. Qualquer dúvida, é só responder este e-mail.<br>
+          Bora construir essa jornada juntos.
+        </p>
+      </td></tr>
+      <tr><td bgcolor="#F0EBE2" style="background-color:#F0EBE2;padding:16px 30px;border-top:1px solid #E8E1D7;">
+        <p style="margin:0;font-family:'Courier New',monospace;font-size:11px;color:#9A8F82;line-height:1.5;">Comunidade Cells · cells.com.br</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
