@@ -424,6 +424,10 @@ const painel = {
            (p.end_cep IS NOT NULL AND p.end_logradouro IS NOT NULL
              AND p.end_cidade IS NOT NULL) AS tem_endereco,
            e.tipo, e.itens, e.status, e.rastreio,
+           -- gate do despacho automatizado (contrato com o motor, 13/12): o motor so pega
+           -- 'solicitado' COM confirmado_em. Botao do painel preenche; coluna, nunca obs.
+           to_char(e.confirmado_em AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS liberado,
+           e.confirmado_por AS liberado_por,
            to_char(e.solicitado_em AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS solicitado,
            to_char(e.enviado_em  AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS enviado,
            to_char(e.entregue_em AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS entregue,

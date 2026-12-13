@@ -531,13 +531,20 @@
     </div>
 
     <div class="panel" style="margin-bottom:14px">
-      <div class="barra"><b style="font-size:13px">Despachos pendentes <span class="chip wa" id="pendN">0</span></b></div>
+      <div class="barra" style="justify-content:space-between">
+        <b style="font-size:13px">Despachos pendentes <span class="chip wa" id="pendN">0</span></b>
+        <button class="acbt" id="pendLiberarTodos">liberar todos com endereço</button>
+      </div>
       <div class="scroll"><table>
-        <thead><tr><th>membro</th><th>o que vai</th><th>solicitado</th><th>espera</th></tr></thead>
+        <thead><tr><th>membro</th><th>o que vai</th><th>solicitado</th><th>espera</th><th>liberação</th></tr></thead>
         <tbody id="pendCorpo"></tbody>
       </table></div>
-      <div class="empty"><span class="tg">como despachar</span>
-        <p>A emissão de pedido e NF continua no fluxo de despacho (Bling) — esta fila diz <b>o que</b> está aguardando, com o sabor escolhido no aceite. Despachou, a linha muda de degrau sozinha.</p></div>
+      <div class="empty"><span class="tg">como funciona a liberação</span>
+        <p><b>Liberar é o gate do despacho automático</b>: o motor só cria o pedido de bonificação
+        no Bling (com NF e etiqueta dos Correios) para envio que alguém liberou aqui — nada sai
+        sozinho. Sem endereço completo o botão não deixa liberar (a NF nasceria sem destino).
+        Liberou, a linha mostra quem e quando; o motor pega na rodada das 10h e o rastreio entra
+        sozinho na linha.</p></div>
     </div>
 
     <!-- régua do kit (Gabriel, 07/11): a fila do dia, com o texto pronto pro WhatsApp.
@@ -2929,16 +2936,44 @@ function pintaPend(){
   document.getElementById('stampEnv').textContent = pend.length + ' a despachar';
   document.getElementById('pendCorpo').innerHTML = pend.map(r => {
     const dias = r.solicitado ? Math.max(0, Math.round((Date.now() - new Date(r.solicitado + 'T12:00:00-03:00')) / 86400000)) : null;
+    // gate do motor: liberado = confirmado_em preenchido. Sem endereço o botão nem aparece —
+    // o servidor recusaria de qualquer jeito, mas botão que sempre falha é pegadinha de tela.
+    const lib = r.liberado
+      ? '<span class="chip ok" title="o motor pega na rodada das 10h">liberado ' + dt(r.liberado)
+        + (r.liberado_por ? ' · ' + esc(r.liberado_por) : '') + '</span>'
+      : r.tem_endereco === false
+      ? '<span class="chip cr" title="preencha o endereço antes — NF não nasce sem destino">travado</span>'
+      : '<button class="acbt" data-lib="' + r.envio_id + '">liberar</button>';
     return '<tr><td><b>' + esc(r.nome) + '</b><br><span style="color:var(--fnt);font-size:11px">@'
       + esc(r.instagram_handle || '') + '</span>'
       + (r.tem_endereco === false ? ' <span class="chip cr" title="não despacha sem endereço — peça pra preencher em Meus dados no portal">sem endereço</span>' : '') + '</td>'
       + '<td>' + esc(r.itens || r.tipo || '') + '</td>'
       + '<td class="num2">' + dt(r.solicitado) + '</td>'
       + '<td>' + (dias == null ? '' : dias === 0 ? '<span class="chip ok">hoje</span>'
-          : '<span class="chip ' + (dias > 3 ? 'cr' : 'wa') + '">há ' + dias + 'd</span>') + '</td></tr>';
-  }).join('') || '<tr><td colspan="4" style="color:var(--fnt);padding:14px">nada aguardando despacho 🎉</td></tr>';
+          : '<span class="chip ' + (dias > 3 ? 'cr' : 'wa') + '">há ' + dias + 'd</span>') + '</td>'
+      + '<td>' + lib + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" style="color:var(--fnt);padding:14px">nada aguardando despacho 🎉</td></tr>';
 }
 pintaPend();
+
+async function liberaEnvios(ids){
+  if (!ids.length) { alert('ninguém liberável — ou já foi liberado, ou falta endereço'); return; }
+  if (!confirm('Liberar ' + ids.length + ' envio(s) pro despacho automático?\n'
+    + 'O motor cria pedido de bonificação no Bling com NF e etiqueta dos Correios.')) return;
+  const r = await fetch('/api/envio/liberar?ids=' + ids.join(','), { method: 'POST' });
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) { alert(j.erro || 'não consegui liberar'); return; }
+  const agora = new Date().toISOString().slice(0, 10);
+  REGUA.forEach(x => { if (j.liberados.includes(x.envio_id)) { x.liberado = agora; x.liberado_por = 'você'; } });
+  if (j.pulados.length) alert(j.pulados.length + ' não passou na trava do servidor (já liberado, teste ou sem endereço): #' + j.pulados.join(', #'));
+  pintaPend();
+}
+document.getElementById('pendCorpo').addEventListener('click', e => {
+  const b = e.target.closest('[data-lib]'); if (b) liberaEnvios([+b.dataset.lib]);
+});
+document.getElementById('pendLiberarTodos').addEventListener('click', () =>
+  liberaEnvios(REGUA.filter(r => r.status === 'solicitado' && !r.liberado && r.tem_endereco !== false)
+    .map(r => r.envio_id)));
 document.getElementById('reguaVerTodos').addEventListener('click', () => { reguaTodos = !reguaTodos; pintaRegua(); });
 document.getElementById('reguaMapa').addEventListener('click', () => {
   const b = document.getElementById('reguaMapaBox'); b.hidden = !b.hidden; });

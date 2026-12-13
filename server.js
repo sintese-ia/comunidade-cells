@@ -2916,6 +2916,36 @@ http.createServer(async (req, res) => {
     } catch (e) { return json(200, { ok: false, erro: e.message }); }
   }
 
+  // ---------------- liberar despacho (gate do motor) ----------------
+  // Contrato fechado com a mesa em 13/12: o motor sintese/despacho só cria pedido de
+  // BONIFICAÇÃO para envio 'solicitado' COM `confirmado_em` — este endpoint é a única mão
+  // que preenche. Travas ESTRUTURAIS (coluna, nunca prosa — lição do envio-teste #102):
+  //   · só status 'solicitado' ainda não liberado;
+  //   · obs com 'teste' NUNCA passa (defesa em profundidade, além do gate);
+  //   · sem endereço completo não libera — NF nasceria sem destino (caso de 24/09).
+  // `confirmado_por` guarda QUEM liberou; `criado_por` fica intacto com a origem
+  // (portal:aceite) — são dois fatos diferentes e cada um tem sua coluna.
+  if (u.pathname === '/api/envio/liberar' && req.method === 'POST') {
+    const ids = String(u.searchParams.get('ids') || '').split(',')
+      .map(x => +x).filter(x => Number.isInteger(x) && x > 0);
+    if (!ids.length) return json(400, { erro: 'nenhum envio informado' });
+    try {
+      const r = await pool.query(`
+        UPDATE creator.envio e SET confirmado_em = now(), confirmado_por = $2
+          FROM creator.parceiro p
+         WHERE p.parceiro_id = e.parceiro_id
+           AND e.envio_id = ANY($1) AND e.status = 'solicitado'
+           AND e.confirmado_em IS NULL
+           AND coalesce(e.obs,'') NOT ILIKE '%teste%'
+           AND p.end_cep IS NOT NULL AND p.end_logradouro IS NOT NULL AND p.end_cidade IS NOT NULL
+        RETURNING e.envio_id`, [ids, String(quem || 'equipe').slice(0, 60)]);
+      invalida();
+      const liberados = r.rows.map(x => +x.envio_id);
+      return json(200, { ok: true, liberados,
+        pulados: ids.filter(i => !liberados.includes(i)) });
+    } catch (e) { return json(200, { ok: false, erro: e.message }); }
+  }
+
   // ---------------- envios ----------------
   if (u.pathname === '/api/envio' && req.method === 'POST') {
     const id = +u.searchParams.get('id');
