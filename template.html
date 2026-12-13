@@ -547,6 +547,23 @@
         sozinho na linha.</p></div>
     </div>
 
+    <!-- travados (13/12): o que o Bling sabe e a coluna status esconde. Só aparece quando
+         existe caso — painel vazio é painel que ninguém olha. -->
+    <div class="panel" id="travPanel" style="margin-bottom:14px" hidden>
+      <div class="barra"><b style="font-size:13px">Envios travados — o Bling discorda do painel <span class="chip cr" id="travN">0</span></b></div>
+      <div class="scroll"><table>
+        <thead><tr><th>envio</th><th>membro</th><th>o que vai</th><th>problema</th><th>parado há</th></tr></thead>
+        <tbody id="travCorpo"></tbody>
+      </table></div>
+      <div class="empty"><span class="tg">como ler</span>
+        <p><b>Sem etiqueta</b> = NF autorizada e etiqueta que nunca nasceu (quase sempre logística
+        errada: amostra tem que ser <b>Correios</b>, nunca Melhor Envio). <b>Nota cancelada</b> =
+        o pedido no Bling perdeu a nota; precisa de pedido novo, cancelando o órfão antes.
+        <b>"Enviado" sem rastreio</b> = alguém marcou enviado sem o código; o aviso por e-mail
+        não sai de propósito até o rastreio existir. A fonte disto é a <b>vw_envio_estado</b>
+        (fatos do Bling), não a coluna status — que mente nas duas direções.</p></div>
+    </div>
+
     <!-- régua do kit (Gabriel, 07/11): a fila do dia, com o texto pronto pro WhatsApp.
          Ninguém manda nada sozinho — o botão abre o wa.me com a mensagem, e quem envia é gente. -->
     <div class="panel" id="reguaPanel" style="margin-bottom:14px">
@@ -2955,6 +2972,27 @@ function pintaPend(){
   }).join('') || '<tr><td colspan="5" style="color:var(--fnt);padding:14px">nada aguardando despacho 🎉</td></tr>';
 }
 pintaPend();
+
+/* ---------------- travados: o Bling discorda do painel (13/12) ---------------- */
+const TRAV = D.travados || [];
+function pintaTravados(){
+  if (!TRAV.length) return;                      // sem caso, o painel nem aparece
+  document.getElementById('travPanel').hidden = false;
+  document.getElementById('travN').textContent = TRAV.length;
+  const rot = t => t.estado === 'nota_cancelada'
+      ? '<span class="chip cr">nota cancelada</span>'
+      : t.estado === 'aguardando_etiqueta'
+      ? '<span class="chip wa">sem etiqueta</span>'
+      : '';
+  document.getElementById('travCorpo').innerHTML = TRAV.map(t =>
+    '<tr><td class="num2">#' + t.envio_id + '</td>'
+    + '<td><b>' + esc(t.parceiro || '') + '</b></td>'
+    + '<td>' + esc(t.itens || t.tipo || '') + '</td>'
+    + '<td>' + rot(t) + (t.divergencia ? ' <span class="chip cr">' + esc(t.divergencia) + '</span>' : '') + '</td>'
+    + '<td>' + (t.horas_sem_etiqueta != null ? '<b>' + Math.round(t.horas_sem_etiqueta / 24) + 'd</b>'
+                : dt(t.solicitado)) + '</td></tr>').join('');
+}
+pintaTravados();
 
 async function liberaEnvios(ids){
   if (!ids.length) { alert('ninguém liberável — ou já foi liberado, ou falta endereço'); return; }

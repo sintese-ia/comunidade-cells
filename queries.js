@@ -470,6 +470,19 @@ const painel = {
     FROM creator.gestao_nota n ORDER BY n.criado_em DESC LIMIT 500
   `,
 
+  // ---- ENVIOS TRAVADOS (13/12, alerta do pos-venda): a vw_envio_estado cruza o que o app
+  // gravou com os FATOS do Bling e acusa o que a coluna `status` esconde — nota cancelada,
+  // NF autorizada sem etiqueta, "enviado" sem rastreio. Em 13/12 havia 9 creators com
+  // amostra parada ha 18-30 dias que NENHUMA tela mostrava. Ler sempre pela view.
+  travados: `
+    SELECT envio_id::int, parceiro, tipo, itens, estado, divergencia,
+           horas_sem_etiqueta::int,
+           to_char(solicitado_em AT TIME ZONE 'America/Sao_Paulo','YYYY-MM-DD') AS solicitado
+      FROM creator.vw_envio_estado
+     WHERE estado IN ('aguardando_etiqueta','nota_cancelada') OR divergencia IS NOT NULL
+     ORDER BY coalesce(horas_sem_etiqueta,0) DESC, envio_id DESC
+  `,
+
   // ---- FUNIL DO PROGRAMA (Gabriel, 25/11): quantas PESSOAS ja passaram por cada etapa ----
   // Cada numero conta parceiro DISTINTO, nunca envio: a pergunta e "quantos creators chegaram
   // ate aqui", e quem tem dois envios nao pode contar duas vezes. A etapa 1 e todo mundo que
